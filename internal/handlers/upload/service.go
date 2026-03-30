@@ -1,16 +1,23 @@
 package upload
 
+import "media-asset-management-system/internal/handlers/upload/contracts"
+
 type UploadService interface {
-	Get()
+	InitUpload(request *contracts.InitUploadRequest) (*contracts.InitUploadResponse, error)
 }
 
 type uploadService struct {
+	storage Storage
 }
 
-func (s *uploadService) Get() {
-
+func NewUploadSerivce(s Storage) UploadService {
+	return &uploadService{
+		storage: s,
+	}
 }
 
-func NewUploadSerivce() UploadService {
-	return &uploadService{}
+func (u *uploadService) InitUpload(request *contracts.InitUploadRequest) (*contracts.InitUploadResponse, error) {
+	if err := ValidateInitUploadRequest(request); err != nil {
+		return nil, err
+	}
 }

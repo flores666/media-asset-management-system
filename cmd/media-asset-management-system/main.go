@@ -16,7 +16,7 @@ func main() {
 
 	slog.Debug("Router Created")
 
-	upload.NewUploadApi(upload.NewUploadSerivce()).RegisterRoutes(router)
+	upload.NewUploadApi(upload.NewUploadSerivce(upload.NewStorage())).RegisterRoutes(router)
 
 	slog.Info("Upload Api RoutesRegistered")
 
