@@ -1,17 +1,17 @@
 package contracts
 
 type InitUploadRequest struct {
-	FileName    string
-	FileSize    int64
-	ContentType string
-	ChunkSize   int
+	FileName    string `json:"fileName"`
+	FileSize    int64  `json:"fileSize"`
+	ContentType string `json:"contentType"`
+	ChunkSize   int    `json:"chunkSize"`
 }
 
 type CompleteUploadRequest struct {
-	Parts []CompleteUploadPart
+	Parts []CompleteUploadPart `json:"parts"`
 }
 
 type CompleteUploadPart struct {
-	PartNumber int
-	Etag       string
+	PartNumber int    `json:"partNumber"`
+	Etag       string `json:"etag"`
 }

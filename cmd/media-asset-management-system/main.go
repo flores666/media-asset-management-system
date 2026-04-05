@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"media-asset-management-system/internal/db"
 	"media-asset-management-system/internal/handlers/upload"
+	"media-asset-management-system/internal/handlers/upload/storage"
 	"net/http"
 	"os"
 	"time"
@@ -27,14 +28,14 @@ func main() {
 
 	slog.Debug("Router Created")
 
-	storage, err := db.NewStorage("pgx", os.Getenv("DB__CONNECTION_STRING"))
+	pgxDb, err := db.NewStorage("pgx", os.Getenv("DB__CONNECTION_STRING"))
 	if err != nil {
 		slog.Error("Failed to init storage", slog.Attr(slog.Any("Error", err.Error())))
 		panic(err)
 	}
 
 	migrator := db.MustGetNewMigrator(db.MigrationsEmbed, "migrations")
-	err = migrator.ApplyMigration(storage.DB)
+	err = migrator.ApplyMigration(pgxDb.DB)
 	if err != nil {
 		slog.Error("Failed to apply migration", slog.Attr(slog.Any("Error", err.Error())))
 		panic(err)
@@ -43,11 +44,11 @@ func main() {
 	slog.Info("Migration Applied")
 
 	defer func(s *sqlx.DB) {
-		err = storage.Close()
+		err = pgxDb.Close()
 		if err != nil {
 			slog.Warn("Failed to close storage", slog.Attr(slog.Any("Error", err.Error())))
 		}
-	}(storage)
+	}(pgxDb)
 
 	router.Use(middleware.RequestID)
 	router.Use(middleware.Recoverer)
@@ -55,7 +56,7 @@ func main() {
 
 	slog.Info("Middlewares Registered")
 
-	upload.NewUploadApi(upload.NewUploadSerivce(upload.NewStorage(storage))).RegisterRoutes(router)
+	upload.NewUploadApi(upload.NewUploadService(storage.NewPostgresStorage(pgxDb))).RegisterRoutes(router)
 
 	slog.Info("Upload Api RoutesRegistered")
 
