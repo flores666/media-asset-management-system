@@ -8,7 +8,7 @@ import (
 	"github.com/go-chi/render"
 )
 
-const BaseUrl = "/uploads/"
+const BaseUrl = "/api/v1/uploads/"
 
 type uploadApi struct {
 	service UploadService

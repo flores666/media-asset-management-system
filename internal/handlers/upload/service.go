@@ -20,4 +20,6 @@ func (u *uploadService) InitUpload(request *contracts.InitUploadRequest) (*contr
 	if err := ValidateInitUploadRequest(request); err != nil {
 		return nil, err
 	}
+
+	return nil, nil
 }
