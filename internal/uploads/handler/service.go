@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"media-asset-management-system/internal/handlers/upload/contracts"
-	"media-asset-management-system/internal/handlers/upload/storage"
+	"media-asset-management-system/internal/uploads/handler/contracts"
+	"media-asset-management-system/internal/uploads/handler/storage"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -188,6 +188,7 @@ func (u *uploadService) CompleteUpload(uploadID string, request *contracts.Compl
 		return nil, err
 	}
 
+	// transaction + kafka
 	if err := u.storage.MarkUploadCompleted(uid); err != nil {
 		return nil, err
 	}

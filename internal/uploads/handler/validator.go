@@ -2,7 +2,7 @@ package upload
 
 import (
 	"fmt"
-	"media-asset-management-system/internal/handlers/upload/contracts"
+	"media-asset-management-system/internal/uploads/handler/contracts"
 	"strings"
 )
 

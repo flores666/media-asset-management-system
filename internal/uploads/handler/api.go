@@ -3,7 +3,7 @@ package upload
 import (
 	"errors"
 	"io"
-	"media-asset-management-system/internal/handlers/upload/contracts"
+	"media-asset-management-system/internal/uploads/handler/contracts"
 	"net/http"
 	"strconv"
 
@@ -65,6 +65,8 @@ func (a *uploadApi) getUpload(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *uploadApi) uploadPart(w http.ResponseWriter, r *http.Request) {
+	defer r.Body.Close()
+
 	uploadID := chi.URLParam(r, "uploadId")
 	partNumberStr := chi.URLParam(r, "partNumber")
 

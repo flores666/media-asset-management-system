@@ -2,9 +2,9 @@ package main
 
 import (
 	"log/slog"
-	"media-asset-management-system/internal/db"
-	"media-asset-management-system/internal/handlers/upload"
-	"media-asset-management-system/internal/handlers/upload/storage"
+	"media-asset-management-system/internal/uploads/db"
+	uploadHandler "media-asset-management-system/internal/uploads/handler"
+	"media-asset-management-system/internal/uploads/handler/storage"
 	"net/http"
 	"os"
 	"time"
@@ -56,7 +56,7 @@ func main() {
 
 	slog.Info("Middlewares Registered")
 
-	upload.NewUploadApi(upload.NewUploadService(storage.NewPostgresStorage(pgxDb))).RegisterRoutes(router)
+	uploadHandler.NewUploadApi(uploadHandler.NewUploadService(storage.NewPostgresStorage(pgxDb))).RegisterRoutes(router)
 
 	slog.Info("Upload Api RoutesRegistered")
 
