@@ -1,10 +1,15 @@
 package main
 
 import (
+	"database/sql"
+	"embed"
 	"log/slog"
-	"media-asset-management-system/internal/uploads/db"
 	uploadHandler "media-asset-management-system/internal/uploads/handler"
 	"media-asset-management-system/internal/uploads/handler/storage"
+	transcodingMigrations "media-asset-management-system/internal/uploads/migrations"
+	uploadMigrations "media-asset-management-system/internal/uploads/migrations"
+	"media-asset-management-system/lib/db"
+	"media-asset-management-system/lib/migrator"
 	"net/http"
 	"os"
 	"time"
@@ -34,11 +39,11 @@ func main() {
 		panic(err)
 	}
 
-	migrator := db.MustGetNewMigrator(db.MigrationsEmbed, "migrations")
-	err = migrator.ApplyMigration(pgxDb.DB)
-	if err != nil {
-		slog.Error("Failed to apply migration", slog.Attr(slog.Any("Error", err.Error())))
-		panic(err)
+	if err = applyMigrations(map[*sql.DB]*embed.FS{
+		pgxDb.DB: &uploadMigrations.MigrationsEmbed,
+		pgxDb.DB: &transcodingMigrations.MigrationsEmbed,
+	}); err != nil {
+		slog.Warn("Failed aaply some migrations", slog.Attr(slog.Any("Error", err.Error())))
 	}
 
 	slog.Info("Migration Applied")
@@ -72,4 +77,16 @@ func main() {
 	if err := server.ListenAndServe(); err != nil {
 		slog.Error("Error While Starting Server", slog.Attr{Key: "Error", Value: slog.StringValue(err.Error())})
 	}
+}
+
+func applyMigrations(m map[*sql.DB]*embed.FS) error {
+	for k, v := range m {
+		migrator := migrator.MustGetNewMigrator(v, "migrations")
+		if err := migrator.ApplyMigration(k); err != nil {
+			slog.Error("Failed to apply migration", slog.Attr(slog.Any("Error", err.Error())))
+			return err
+		}
+	}
+
+	return nil
 }
